@@ -45,6 +45,7 @@ Accion parcial2022(prim_c: NODO A RULETA) Es
          pd:=prim_d
          //El detalle: qd todavía no existe (no le hiciste Nuevo(qd)) al momento de buscar.
          // La solución: es comparar con el reg index
+         //BUSCAR
          Mientras (pd<>NIL) Y (*pd.apellido_y_nombre<>reg_index.apellido_y_nombre) Hacer 
             pd:=*pd.prox 
          FM
@@ -66,6 +67,7 @@ Accion parcial2022(prim_c: NODO A RULETA) Es
             Nuevo(qd)
             *qd.apellido_y_nombre:=reg_index.apellido_y_nombre
             *qd.chances_tot:=5
+
             compra:=TRUNC(reg.Importe_total/100)
             
             Si reg_index.categoria='Black' Entonces
@@ -132,6 +134,8 @@ Accion parcial2022(prim_c: NODO A RULETA) Es
          Leer(arch_ind,reg_index)
          Si EXISTE Entonces
             Buscar_Crear_Insertar()
+         Sino 
+            Escribir('El cliente ',reg.DNI_cliente,' no es socio')
          FS 
          Leer(arch,reg) 
       FM
@@ -140,51 +144,56 @@ FIN_ACCIÓN
 
 Accion EJ2(prim: PUNTERO A NODO) Es 
    Ambiente
-      NODO=Registro
-         dni:N(8)
-         apynom:AN(255)
-         edad:N(2)
-         nro_cama:ENTERO 
-         nro_hab:ENTERO 
-         temp:Arreglo[1..4] DE REAL 
-         prox:PUNTERO A NODO 
+      NODO = Registro
+         dni: N(8)
+         apynom: AN(255)
+         edad: N(2)
+         nro_cama: ENTERO 
+         nro_hab: ENTERO 
+         temp: ARREGLO[1..4] DE REAL 
+         prox: PUNTERO A NODO 
       FR 
-      p,ant,aux:PUNTERO A NODO 
+      p, ant, aux: PUNTERO A NODO 
 
-      Funcion CumpleTemperatura(V:ARREGLO[1..4] DE REAL,i:ENTERO):BOOLEANO Es 
-         Si V[i]>36.5 Entonces 
-            CumpleTemperatura:=VERDADERO 
+      // 1. FUNCIÓN RECURSIVA: busca si hay alguna temperatura > 36.5
+      Funcion CumpleTemperatura(V: ARREGLO[1..4] DE REAL; i: ENTERO): BOOLEANO Es 
+         Si i > 4 Entonces 
+            CumpleTemperatura := FALSO 
          Sino 
-            Si i=5 Entonces
-               CumpleTemperatura:=FALSO 
+            Si V[i] > 36.5 Entonces 
+               CumpleTemperatura := VERDADERO 
             Sino 
-               CumpleTemperatura:=CumpleTemperatura(V,i+1)
+               CumpleTemperatura := CumpleTemperatura(V, i + 1)
             FS 
          FS 
       FS 
 
+      // 2. PROCEDIMIENTO ELIMINAR: desengancha 'p' usando 'aux'
       Procedimiento Eliminar() Es  
-         Si p=prim Entonces   
-            prim:=*p.prox 
-            p:=prim
+         aux := p
+         Si p = prim Entonces   
+            prim := *p.prox 
+            p := prim
          Sino 
-            *ant.prox:=*p.prox
-            p:=*p.prox
+            *ant.prox := *p.prox
+            p := *p.prox
          FS  
-         Disponer(aux) 
+         DISPONER(aux) 
       FP 
+
    Proceso 
-      p:=prim 
-      ant:=NIL 
-      Mientras p<>NIL Hacer 
-         Si NO CumpleTemperatura(*p.temp,1) Entonces 
-            //AVANZAMOS AMBOS PUNTEROS. Porque la consigna dice que los pacientes que 'no' deben cumplir. Y en este si están los que cumplen, es decir, no nos interesan
-            ant:=p
-            p:=*p.prox
-         Sino 
-            Escribir('NOMBRE Y APELLIDO: ',*p.apynom)
-            aux:=p
+      p := prim 
+      ant := NIL 
+      
+      Mientras p <> NIL Hacer 
+         // Si NO registró ninguna temperatura mayor a 36.5: mostrar y eliminar
+         Si NO CumpleTemperatura(*p.temp, 1) Entonces 
+            Escribir('Paciente eliminado: ', *p.apynom)
             Eliminar() 
+         Sino 
+            // Paciente que sí registró > 36.5: se conserva en la lista
+            ant := p
+            p := *p.prox
          FS 
       FM 
 FIN_ACCIÓN

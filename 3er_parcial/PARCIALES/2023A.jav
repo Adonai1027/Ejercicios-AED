@@ -45,13 +45,13 @@ Accion swiftA(prims: PUNTERO A NODO_S, A:ARREGLO[1..12,9..11] DE ENTEROS) ES
          NUEVO(qd)
          *qd.fecha:=*ps.fecha_entrada
          *qd.cant:=1
-         *qd.cod:=''
+         *qd.cod:=0
          *qd.dni:=0
       FP 
       Procedimiento CrearNodoInfo() Es 
          NUEVO(qd)
          *qd.fecha:=0
-         *qd.cant:=''
+         *qd.cant:=0
          *qd.cod:=cod_swift
          *qd.dni:=*ps.dni
       FP
@@ -89,7 +89,7 @@ Accion swiftA(prims: PUNTERO A NODO_S, A:ARREGLO[1..12,9..11] DE ENTEROS) ES
          FS 
       FP
 
-      Procedimiento Buscar() Es 
+      Procedimiento Buscar_Crear_Insertar() Es 
          pd:=primd 
          Mientras pd<>NIL Y (*pd.fecha<>*ps.fecha_entrada) Hacer 
             pd:=*pd.prox 
@@ -112,15 +112,16 @@ Accion swiftA(prims: PUNTERO A NODO_S, A:ARREGLO[1..12,9..11] DE ENTEROS) ES
          *pd.prox:=qd 
       FP 
 
-      Procedimiento Eliminar() Es  
-         Si ps=prims Entonces   
-            prims:=*ps.prox 
-            ps:=prims
-         Sino 
-            *ant.prox:=*p.prox
-            ps:=*ps.prox
-         FS  
-         Disponer(ps) 
+      Procedimiento Eliminar() Es
+         aux := ps
+         Si ps = prims Entonces
+            prims := *ps.prox
+            ps := prims
+         Sino
+            *ants.prox := *ps.prox
+            ps := *ps.prox
+         FS
+         DISPONER(aux)
       FP
 
    Proceso 
@@ -131,7 +132,7 @@ Accion swiftA(prims: PUNTERO A NODO_S, A:ARREGLO[1..12,9..11] DE ENTEROS) ES
       ants:=NIL
       Mientras ps <> NIL Hacer 
          Encriptado()
-         Buscar()
+         BuscarSimple_Crear_InsertarDoble()
          Eliminar()
          //el Eliminar() avanza a la siguiente swiftie en la lista simple 
       FM 

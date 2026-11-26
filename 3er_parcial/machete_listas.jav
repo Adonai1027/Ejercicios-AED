@@ -3,7 +3,13 @@
 // PARA TODAS LAS LISTAS 
 Procedimiento CrearNodo() Es 
    Nuevo(q)
-   *q.valor:=123
+   *q.dato:=123
+   *q.dato:=123
+   *q.dato:=123
+   *q.dato:=123
+   *q.dato:=123
+   *q.dato:=123
+   
    *q.prox:=NIL 
    //doble
    *q.ant:=NIL
@@ -24,13 +30,15 @@ FP
 Accion LS(prim: PUNTERO A NODO) Es 
    Ambiente 
       NODO = Registro 
-         valor:ENTERO 
+         valor1:ENTERO
+
          prox: PUNTERO A NODO 
       FR 
+      
       p,q,ant: PUNTERO A NODO
 
       Procedimiento Busqueda() Es 
-         p:=prim 
+         p:=prim //puntero p apunte a donde apunta
          ant:=NIL
          Mientras (*p.prox<>NIL) Y (*p.dato<>datoBuscado) Hacer
             ant:=p 
@@ -52,7 +60,7 @@ Accion LS(prim: PUNTERO A NODO) Es
             // Busco el lugar para la inserción
             p := prim
             ant := NIL
-            Mientras (p <> NIL) y (*p.valor < valor) Hacer
+            Mientras (p <> NIL) y (*p.valor < valorBuscado) Hacer
                ant := p
                p := *p.prox
             FM
@@ -65,8 +73,6 @@ Accion LS(prim: PUNTERO A NODO) Es
                *q.prox := p
                *ant.prox := q
             FS
-            // 5. El enganche final
-            
          FS
       FP
 
@@ -78,7 +84,7 @@ Accion LS(prim: PUNTERO A NODO) Es
             p:=prim 
             ant:=NIL 
 
-            Mientras (p<>NIL) Y (*p.valor<valorBuscado) Hacer 
+            Mientras (p<>NIL) Y (*p.valor<11) Hacer 
                ant:=p 
                p:=*p.prox 
             FM
@@ -103,7 +109,7 @@ Accion LD(prim,ult: PUNTERO A NODO) Es
          valor:ENTERO 
          prox,ant: PUNTERO A NODO
       FR 
-      p,q: PUNTERO A NODO 
+      p,q,aux: PUNTERO A NODO 
    
       Procedimiento CargaOrdenadaDoble() Es 
         //VACIA
@@ -225,7 +231,8 @@ Accion LCS(prim: PUNTERO A NODO) Es
    Procedimiento Eliminar() Es 
       Si prim=NIL Entonces
          Escribir('ERROR')
-      Sino 
+      Sino
+         //busco el ultimo nodo para asignarle el puntero ULT 
          p:=prim 
          Mientras (*p.prox<>prim) Hacer 
             p:=*p.prox 

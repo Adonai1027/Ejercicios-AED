@@ -157,84 +157,92 @@ Accion parcial2024(prims:PUNTERO A NODO_S, primc:PUNTERO A NODO_C) Es
 FINACCION
 
 //recursividad
-Accion ej2_2024(primd,ultd:PUNTERO A NODO_D) Es  
+Accion ej2_2024(primd, ultd: PUNTERO A NODO_D) Es  
    Ambiente
-      NODO_D=Registro
-         id_compra:ENTERO 
-         fecha_compra=Registro 
-            aaaa:N(4)
-            mm:1..12
-            dd:1..31
+      NODO_D = Registro
+         id_compra: ENTERO 
+         fecha_compra: Registro 
+            aaaa: N(4)
+            mm: 1..12
+            dd: 1..31
          FR 
-         metodo_pago:('EF','TC','TD')
-         nro_tarj:ARREGLO[1..16] DE ENTERO 
-         monto:REAL 
-         prox,ant:PUNTERO A NODO_D
+         metodo_pago: ('EF', 'TC', 'TD', 'MP')
+         nro_tarj: ARREGLO[1..20] DE ENTERO 
+         monto: REAL 
+         prox, ant: PUNTERO A NODO_D
       FR 
-      pd,aux:PUNTERO A NODO_D
+      pd, aux: PUNTERO A NODO_D
+      suma: ENTERO
 
-      Funcion Validar(V:ARREGLO[1..16] DE ENTERO,i:ENTERO):ENTERO Es 
-         valor_actual,sum_dig:ENTERO
-         //termino el recorrido del vector
-         Si i=0 Entonces 
-            Validar:=0
+      // 1. FUNCIÓN RECURSIVA: suma desde el índice i hasta 1
+      Funcion Validar(V: ARREGLO[1..20] DE ENTERO; i: ENTERO): ENTERO Es 
+         valor_actual, sum_dig: ENTERO
+      Proceso
+         Si i = 0 Entonces 
+            Validar := 0
          Sino 
             Si (i MOD 2 <> 0) Entonces
-               valor_actual:= V[i]*2
-               //ocupa dos digitos 
-               Si valor_actual>9 Entonces
-                  sum_dig:= (valor_actual MOD 10) + (valor_actual DIV 10)
+               // Posición impar: doblar el dígito
+               valor_actual := V[i] * 2
+               Si valor_actual > 9 Entonces
+                  sum_dig := (valor_actual MOD 10) + (valor_actual DIV 10)
                Sino 
-                  sum_dig:=valor_actual
+                  sum_dig := valor_actual
                FS 
             Sino 
-               sum_dig:=V[i]
+               // Posición par: se toma el valor original
+               sum_dig := V[i]
             FS
-            Validar:=sum_dig+Validar(V,i-1)
-            // El uso de sum_dig + Validar(V, i - 1) es la forma correcta de arrastrar la suma en la pila de recursividad.
+            // Paso recursivo acumulando en la vuelta de la pila
+            Validar := sum_dig + Validar(V, i - 1)
          FS 
       FF
 
+      // 2. PROCEDIMIENTO ELIMINAR EN LISTA DOBLE
       Procedimiento EliminarDoble() Es 
-         aux:=pd
-         Si primd=ultd Entonces 
-            primd:=NIL 
-            ultd:=NIL 
+      Proceso
+         aux := pd
+         Si primd = ultd Entonces 
+            // Único nodo de la lista
+            primd := NIL 
+            ultd := NIL 
          Sino 
-            Si pd=primd Entonces 
-               primd:=*pd.prox
-               *primd.ant:=NIL 
+            Si pd = primd Entonces 
+               // Primer nodo
+               primd := *pd.prox
+               *primd.ant := NIL 
             Sino 
-               Si pd=ultd Entonces 
-                  ultd:=*pd.ant
-                  *ultd.prox:=NIL 
+               Si pd = ultd Entonces 
+                  // Último nodo
+                  ultd := *pd.ant
+                  *ultd.prox := NIL 
                Sino 
-                  *(*pd.prox).ant:=*pd.ant
-                  *(*pd.ant).prox:=*pd.prox 
+                  // Nodo intermedio
+                  *(*pd.prox).ant := *pd.ant
+                  *(*pd.ant).prox := *pd.prox 
                FS 
             FS 
          FS 
-         pd:=*pd.prox 
-         Disponer(aux)
+         pd := *pd.prox  // Avanzamos el puntero de recorrido
+         DISPONER(aux)
       FP
 
-      suma:ENTERO
    Proceso 
-      pd:=primd
+      pd := primd
 
-      Mientras pd<>NIL Hacer 
-         Si (*pd.metodo_pago='TC') Entonces
-            suma:=Validar(*pd.nro_tarj,16) 
-            Si (suma MOD 10 = 0) Entonces
-               //valido, se deja
-               pd:=*pd.prox 
+      Mientras pd <> NIL Hacer 
+         Si (*pd.metodo_pago = 'TC') Entonces
+            suma := Validar(*pd.nro_tarj, 20) 
+            Si (suma MOD 5 = 0) Entonces
+               // Tarjeta válida: se conserva y avanzamos
+               pd := *pd.prox 
             Sino 
-               //invalido, se borra
+               // Tarjeta inválida: se elimina el nodo
                EliminarDoble()
             FS 
          Sino 
-            //es efectivo, modo o lo que sea, AVZ
-            pd:=*pd.prox 
+            // No es tarjeta de crédito: no se valida, avanzamos
+            pd := *pd.prox 
          FS
       FM 
 FIN_ACCIÓN

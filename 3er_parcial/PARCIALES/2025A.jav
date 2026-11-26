@@ -146,28 +146,21 @@ Accion recur2025(prim1:PUNTERO A NODO1) Es
          valor:ENTERO 
          prox:PUNTERO A NODO1 
       FR 
-      p1,ant1,aux:PUNTERO A NODO1
+      p1,ant1,aux,p2,q2,prim2:PUNTERO A NODO1
 
-      NODO2=Registro
-         valor:ENTERO 
-         prox:PUNTERO A NODO2 
-      FR 
-      p2,q2,prim2:PUNTERO A NODO2 
-
-      Funcion Cumple(n:ENTERO):BOOLEANO Es 
-         a,b,aux:ENTERO 
-         //comparo con 10,porque antes del 10 están los numeros del 0 al 9 y son de un solo digito
-         Si n<10 Entonces
-            Cumple:=VERDADERO
-         Sino 
-            a:= n MOD 10 
-            aux:=n DIV 10 
-            b:= aux MOD 10
-            Si a<=b Entonces
-               Cumple:=FALSO 
-            Sino 
-               Cumple:=Cumple(n DIV 10)
-            FS 
+      Funcion Cumple(n: ENTERO): BOOLEANO Es
+         a, b: ENTERO
+         //preguntar si el numero es de un solo digito
+         Si n < 10 Entonces
+            Cumple := VERDADERO
+         Sino
+            a := n MOD 10 //1379 = 9
+            b := (n DIV 10) MOD 10 //137 mod 10 = 7
+            Si a <= b Entonces //9<=7???
+               Cumple := FALSO
+            Sino
+               Cumple := Cumple(n DIV 10) //1379 -> 137 -> 13 -> 1
+            FS
          FS
       FF
 
@@ -204,8 +197,8 @@ Accion recur2025(prim1:PUNTERO A NODO1) Es
          Si NO Cumple(*p1.valor) Entonces
             NUEVO(q2)
             *q2.valor:=*p1.valor
-            CargarSimple()
-            Eliminar() 
+            CargarSimple() //cargo en la lista nueva
+            Eliminar() //elimino de la lista original
          Sino 
             ant1:=p1 
             p1:=*p1.prox 
